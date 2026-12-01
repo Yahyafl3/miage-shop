@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "662646233007",
+    "project_id": "quiz-f75a9",
+    "storage_bucket": "quiz-f75a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:662646233007:android:1c6b53b678e45f0de6015a",
+        "android_client_info": {
+          "package_name": "com.example.appquiz"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXW20dXSDsLt7jyu4r-97vbjSoXxSu-X0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:662646233007:android:38ac6c2911ac50c2e6015a",
+        "android_client_info": {
+          "package_name": "com.example.flutter_smart_application"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXW20dXSDsLt7jyu4r-97vbjSoXxSu-X0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:662646233007:android:211681309913d844e6015a",
+        "android_client_info": {
+          "package_name": "com.example.miage_shop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXW20dXSDsLt7jyu4r-97vbjSoXxSu-X0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
