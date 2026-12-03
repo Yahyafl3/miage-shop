@@ -129,7 +129,9 @@ class _AccueilPageState extends State<AccueilPage> {
       appBar: AppBar(title: const Text('MIAGE Shop')),
       body: pageSelectionnee == 0
           ? const ListeVetements()
-          : Center(child: Text(pageSelectionnee == 1 ? 'Panier' : 'Profil')),
+          : pageSelectionnee == 1
+          ? const PanierPage()
+          : const Center(child: Text('Profil')),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: pageSelectionnee,
         selectedItemColor: Colors.blue,
@@ -216,6 +218,96 @@ class ListeVetements extends StatelessWidget {
               ),
             );
           },
+        );
+      },
+    );
+  }
+}
+
+class PanierPage extends StatelessWidget {
+  const PanierPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final utilisateur = FirebaseAuth.instance.currentUser;
+    if (utilisateur == null) {
+      return const Center(child: Text('Veuillez vous connecter.'));
+    }
+
+    final panier = FirebaseFirestore.instance
+        .collection('users')
+        .doc(utilisateur.uid)
+        .collection('panier');
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: panier.snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Center(child: Text('Impossible de charger le panier.'));
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final articles = snapshot.data!.docs;
+        if (articles.isEmpty) {
+          return const Center(child: Text('Votre panier est vide.'));
+        }
+
+        double total = 0;
+        for (final article in articles) {
+          final donnees = article.data() as Map<String, dynamic>;
+          final prix = donnees['prix'];
+          if (prix is num) total += prix.toDouble();
+        }
+
+        return Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: articles.length,
+                itemBuilder: (context, index) {
+                  final article = articles[index];
+                  final donnees = article.data() as Map<String, dynamic>;
+                  final imageUrl = (donnees['imageUrl'] ?? '').toString();
+                  return Card(
+                    child: ListTile(
+                      leading: imageUrl.isEmpty
+                          ? const Icon(Icons.checkroom, size: 40)
+                          : Image.network(
+                              imageUrl,
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const Icon(Icons.checkroom, size: 40),
+                            ),
+                      title: Text((donnees['titre'] ?? '').toString()),
+                      subtitle: Text('Taille : ${donnees['taille'] ?? ''} - ${donnees['prix'] ?? 0} DH'),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Retirer du panier',
+                        onPressed: () async {
+                          try {
+                            await article.reference.delete();
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Impossible de retirer cet article.')),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('Total : ${total.toStringAsFixed(2)} DH'),
+            ),
+          ],
         );
       },
     );
