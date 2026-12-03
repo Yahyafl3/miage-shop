@@ -23,10 +23,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -48,12 +45,12 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyCgtQkfDCIIcLmYTtUDGz8TIYtU2gwoD0c',
-    appId: '1:662646233007:web:605e6e6b48010adce6015a',
+    appId: '1:662646233007:web:4cf0d704da358b1de6015a',
     messagingSenderId: '662646233007',
     projectId: 'quiz-f75a9',
     authDomain: 'quiz-f75a9.firebaseapp.com',
     storageBucket: 'quiz-f75a9.firebasestorage.app',
-    measurementId: 'G-9J56BGMWJE',
+    measurementId: 'G-FS91RRD70V',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
@@ -71,5 +68,13 @@ class DefaultFirebaseOptions {
     messagingSenderId: '662646233007',
     projectId: 'quiz-f75a9',
     storageBucket: 'quiz-f75a9.firebasestorage.app',
+  );
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyCtvwgZcE76mXnBOya7AXKXYslvj5jygcw',
+    appId: '1:662646233007:ios:d416145eee235476e6015a',
+    messagingSenderId: '662646233007',
+    projectId: 'quiz-f75a9',
+    storageBucket: 'quiz-f75a9.firebasestorage.app',
+    iosBundleId: 'com.example.miageShop',
   );
 }

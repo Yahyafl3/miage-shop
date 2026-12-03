@@ -1,30 +1,25 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:flutter/material.dart';
 import 'package:miage_shop/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('La connexion vérifie les champs vides', (tester) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text('Login (e-mail)'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    await tester.tap(find.text('Se connecter'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Veuillez remplir les deux champs.'), findsOneWidget);
+  });
+
+  testWidgets('Le formulaire attend une catégorie reconnue', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: AjouterVetementPage()));
+    expect(find.text('En attente de reconnaissance'), findsOneWidget);
+    final bouton = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Valider'),
+    );
+    expect(bouton.onPressed, isNull);
   });
 }
