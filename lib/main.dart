@@ -190,6 +190,15 @@ class ListeVetements extends StatelessWidget {
 
             return Card(
               child: ListTile(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          DetailVetementPage(vetement: vetement),
+                    ),
+                  );
+                },
                 leading: imageUrl.toString().isEmpty
                     ? const Icon(Icons.checkroom, size: 40)
                     : Image.network(
@@ -209,6 +218,77 @@ class ListeVetements extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+class DetailVetementPage extends StatelessWidget {
+  final Map<String, dynamic> vetement;
+
+  const DetailVetementPage({super.key, required this.vetement});
+
+  Future<void> ajouterAuPanier(BuildContext context) async {
+    final utilisateur = FirebaseAuth.instance.currentUser;
+    if (utilisateur == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Connectez-vous pour continuer.')),
+      );
+      return;
+    }
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(utilisateur.uid)
+          .collection('panier')
+          .add(vetement);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vêtement ajouté au panier !')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ajouter au panier.')),
+      );
+      debugPrint('Erreur panier : $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final imageUrl = (vetement['imageUrl'] ?? '').toString();
+    return Scaffold(
+      appBar: AppBar(title: Text((vetement['titre'] ?? 'Vêtement').toString())),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: imageUrl.isEmpty
+                  ? const Icon(Icons.checkroom, size: 100)
+                  : Image.network(
+                      imageUrl,
+                      height: 180,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.checkroom, size: 100),
+                    ),
+            ),
+            const SizedBox(height: 20),
+            Text('Titre : ${vetement['titre'] ?? ''}'),
+            Text('Catégorie : ${vetement['categorie'] ?? ''}'),
+            Text('Taille : ${vetement['taille'] ?? ''}'),
+            Text('Marque : ${vetement['marque'] ?? ''}'),
+            Text('Prix : ${vetement['prix'] ?? 0} DH'),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => ajouterAuPanier(context),
+              child: const Text('Ajouter au panier'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
