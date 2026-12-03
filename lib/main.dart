@@ -127,6 +127,26 @@ class BanniereCollection extends StatelessWidget {
               ),
             ),
           ),
+          Positioned(
+            right: 18,
+            bottom: 18,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: couleurFond.withValues(alpha: .9),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: const Text(
+                'MIAGE  /  SHOP',
+                style: TextStyle(
+                  color: couleurVert,
+                  fontSize: 9,
+                  letterSpacing: 1.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
           Padding(
             padding: EdgeInsets.all(large ? 44 : 24),
             child: FittedBox(
@@ -184,12 +204,38 @@ class CarteVetement extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: SizedBox(
-              width: double.infinity,
-              child: LayoutBuilder(
-                builder: (context, contraintes) =>
-                    imageVetement(vetement, contraintes.maxWidth),
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                LayoutBuilder(
+                  builder: (context, contraintes) =>
+                      imageVetement(vetement, contraintes.maxWidth),
+                ),
+                if ((vetement['categorie'] ?? '').toString().trim().isNotEmpty)
+                  Positioned(
+                    left: 10,
+                    top: 10,
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 110),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 6,
+                      ),
+                      color: couleurFond.withValues(alpha: .93),
+                      child: Text(
+                        vetement['categorie'].toString().toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: couleurVert,
+                          fontSize: 9,
+                          letterSpacing: .8,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -209,13 +255,22 @@ class CarteVetement extends StatelessWidget {
             style: const TextStyle(color: couleurSecondaire, fontSize: 12),
           ),
           const SizedBox(height: 8),
-          Text(
-            '${vetement['prix'] ?? 0} DH',
-            style: const TextStyle(
-              color: couleurMarron,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  '${vetement['prix'] ?? 0} DH',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: couleurMarron,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(Icons.north_east, size: 16, color: couleurVert),
+            ],
           ),
         ],
       ),
@@ -360,7 +415,46 @@ class _LoginPageState extends State<LoginPage> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(height: large ? 75 : 52),
+                        if (!large) ...[
+                          const SizedBox(height: 26),
+                          SizedBox(
+                            height: 135,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.asset(
+                                  'assets/campagne.png',
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.centerRight,
+                                ),
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        couleurVert.withValues(alpha: .72),
+                                        Colors.transparent,
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const Positioned(
+                                  left: 18,
+                                  bottom: 18,
+                                  child: Text(
+                                    'LE STYLE\nAU NATUREL',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontFamily: 'serif',
+                                      fontSize: 19,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        SizedBox(height: large ? 75 : 30),
                         const TitreSection(
                           surtitre: 'Bienvenue',
                           titre: 'Ravi de vous revoir',
@@ -556,6 +650,36 @@ class ListeVetements extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const BanniereCollection(),
+                      const SizedBox(height: 14),
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_outlined,
+                            size: 15,
+                            color: couleurMarron,
+                          ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'LE STYLE AU QUOTIDIEN',
+                              style: TextStyle(
+                                color: couleurMarron,
+                                fontSize: 9,
+                                letterSpacing: 1.4,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'MIAGE SHOP',
+                            style: TextStyle(
+                              color: couleurSecondaire,
+                              fontSize: 9,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
+                      ),
                       SizedBox(height: large ? 52 : 36),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -1097,6 +1221,16 @@ class _AjouterVetementPageState extends State<AjouterVetementPage> {
                 ),
               ),
               const SizedBox(height: 28),
+              const Text(
+                'INFORMATIONS DE LA PIÈCE',
+                style: TextStyle(
+                  color: couleurMarron,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10,
+                  letterSpacing: 1.4,
+                ),
+              ),
+              const SizedBox(height: 16),
               TextField(
                 controller: titre,
                 maxLength: 200,
@@ -1138,9 +1272,41 @@ class _AjouterVetementPageState extends State<AjouterVetementPage> {
               if (message.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 18),
-                  child: Text(
-                    message,
-                    style: const TextStyle(color: couleurMarron),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: couleurSurface,
+                      border: Border(
+                        left: BorderSide(
+                          color: categorie != null
+                              ? couleurVert
+                              : couleurMarron,
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (analyse) ...[
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: Text(
+                            message,
+                            style: const TextStyle(
+                              color: couleurTexte,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               if (indisponible)
@@ -1401,12 +1567,31 @@ class DetailVetementPage extends StatelessWidget {
               ),
               const SizedBox(height: 28),
               const Divider(),
-              const SizedBox(height: 12),
-              Text('Catégorie : ${vetement['categorie'] ?? ''}'),
-              const SizedBox(height: 12),
-              Text('Taille : ${vetement['taille'] ?? ''}'),
-              const SizedBox(height: 12),
-              Text('Marque : ${vetement['marque'] ?? ''}'),
+              const SizedBox(height: 6),
+              const Text(
+                'DÉTAILS DE LA PIÈCE',
+                style: TextStyle(
+                  color: couleurMarron,
+                  fontSize: 10,
+                  letterSpacing: 1.3,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              LigneInformation(
+                libelle: 'Catégorie',
+                valeur: '${vetement['categorie'] ?? ''}',
+              ),
+              const Divider(height: 1),
+              LigneInformation(
+                libelle: 'Taille',
+                valeur: '${vetement['taille'] ?? ''}',
+              ),
+              const Divider(height: 1),
+              LigneInformation(
+                libelle: 'Marque',
+                valeur: '${vetement['marque'] ?? ''}',
+              ),
               const SizedBox(height: 28),
               ElevatedButton.icon(
                 onPressed: () => ajouterAuPanier(context),

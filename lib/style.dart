@@ -116,3 +116,39 @@ class TitreSection extends StatelessWidget {
     ],
   );
 }
+
+class LigneInformation extends StatelessWidget {
+  const LigneInformation({
+    super.key,
+    required this.libelle,
+    required this.valeur,
+  });
+  final String libelle;
+  final String valeur;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            libelle,
+            style: const TextStyle(color: couleurSecondaire, fontSize: 13),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Flexible(
+          child: Text(
+            valeur.isEmpty ? '—' : valeur,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              color: couleurTexte,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
