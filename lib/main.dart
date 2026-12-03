@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'firebase_options.dart';
 
@@ -131,7 +132,7 @@ class _AccueilPageState extends State<AccueilPage> {
           ? const ListeVetements()
           : pageSelectionnee == 1
           ? const PanierPage()
-          : const Center(child: Text('Profil')),
+          : const ProfilPage(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: pageSelectionnee,
         selectedItemColor: Colors.blue,
@@ -224,6 +225,172 @@ class ListeVetements extends StatelessWidget {
   }
 }
 
+class ProfilPage extends StatefulWidget {
+  const ProfilPage({super.key});
+
+  @override
+  State<ProfilPage> createState() => _ProfilPageState();
+}
+
+class _ProfilPageState extends State<ProfilPage> {
+  final anniversaire = TextEditingController();
+  final adresse = TextEditingController();
+  final codePostal = TextEditingController();
+  final ville = TextEditingController();
+  final nouveauMotDePasse = TextEditingController();
+  bool chargement = true;
+  String message = '';
+
+  @override
+  void initState() {
+    super.initState();
+    chargerProfil();
+  }
+
+  Future<void> chargerProfil() async {
+    final utilisateur = FirebaseAuth.instance.currentUser;
+    if (utilisateur == null) {
+      if (mounted)
+        setState(() {
+          chargement = false;
+          message = 'Veuillez vous connecter.';
+        });
+      return;
+    }
+    try {
+      final document = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(utilisateur.uid)
+          .get();
+      if (!mounted) return;
+      final donnees = document.data() ?? {};
+      anniversaire.text = (donnees['anniversaire'] ?? '').toString();
+      adresse.text = (donnees['adresse'] ?? '').toString();
+      codePostal.text = (donnees['codePostal'] ?? '').toString();
+      ville.text = (donnees['ville'] ?? '').toString();
+    } catch (e) {
+      if (!mounted) return;
+      message = 'Impossible de charger le profil.';
+    }
+    if (mounted) setState(() => chargement = false);
+  }
+
+  Future<void> enregistrer() async {
+    final utilisateur = FirebaseAuth.instance.currentUser;
+    if (utilisateur == null) return;
+    setState(() {
+      chargement = true;
+      message = '';
+    });
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(utilisateur.uid)
+          .set({
+            'anniversaire': anniversaire.text.trim(),
+            'adresse': adresse.text.trim(),
+            'codePostal': codePostal.text.trim(),
+            'ville': ville.text.trim(),
+          }, SetOptions(merge: true));
+      if (!mounted) return;
+      if (nouveauMotDePasse.text.isNotEmpty) {
+        try {
+          await utilisateur.updatePassword(nouveauMotDePasse.text);
+          if (!mounted) return;
+          nouveauMotDePasse.clear();
+        } on FirebaseAuthException catch (e) {
+          if (!mounted) return;
+          setState(() {
+            message = e.code == 'requires-recent-login'
+                ? 'Profil enregistré. Reconnectez-vous pour changer le mot de passe.'
+                : 'Profil enregistré, mais le mot de passe n’a pas pu être changé (${e.code}).';
+          });
+          return;
+        }
+      }
+      if (!mounted) return;
+      setState(() => message = 'Profil enregistré.');
+    } catch (e) {
+      if (mounted)
+        setState(() => message = 'Impossible d’enregistrer le profil.');
+    } finally {
+      if (mounted) setState(() => chargement = false);
+    }
+  }
+
+  Future<void> deconnecter() async {
+    try {
+      await FirebaseAuth.instance.signOut();
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginPage()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (mounted) setState(() => message = 'Déconnexion impossible.');
+    }
+  }
+
+  @override
+  void dispose() {
+    anniversaire.dispose();
+    adresse.dispose();
+    codePostal.dispose();
+    ville.dispose();
+    nouveauMotDePasse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (chargement) return const Center(child: CircularProgressIndicator());
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Login : ${FirebaseAuth.instance.currentUser?.email ?? ''}'),
+          TextField(
+            controller: nouveauMotDePasse,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Nouveau mot de passe (facultatif)',
+            ),
+          ),
+          TextField(
+            controller: anniversaire,
+            decoration: const InputDecoration(
+              labelText: 'Anniversaire (JJ/MM/AAAA)',
+            ),
+          ),
+          TextField(
+            controller: adresse,
+            decoration: const InputDecoration(labelText: 'Adresse'),
+          ),
+          TextField(
+            controller: codePostal,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(labelText: 'Code postal'),
+          ),
+          TextField(
+            controller: ville,
+            decoration: const InputDecoration(labelText: 'Ville'),
+          ),
+          const SizedBox(height: 15),
+          Text(message),
+          ElevatedButton(onPressed: enregistrer, child: const Text('Valider')),
+          ElevatedButton(
+            onPressed: deconnecter,
+            child: const Text('Se déconnecter'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class PanierPage extends StatelessWidget {
   const PanierPage({super.key});
 
@@ -283,7 +450,9 @@ class PanierPage extends StatelessWidget {
                                   const Icon(Icons.checkroom, size: 40),
                             ),
                       title: Text((donnees['titre'] ?? '').toString()),
-                      subtitle: Text('Taille : ${donnees['taille'] ?? ''} - ${donnees['prix'] ?? 0} DH'),
+                      subtitle: Text(
+                        'Taille : ${donnees['taille'] ?? ''} - ${donnees['prix'] ?? 0} DH',
+                      ),
                       trailing: IconButton(
                         icon: const Icon(Icons.close),
                         tooltip: 'Retirer du panier',
@@ -293,7 +462,11 @@ class PanierPage extends StatelessWidget {
                           } catch (e) {
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Impossible de retirer cet article.')),
+                              const SnackBar(
+                                content: Text(
+                                  'Impossible de retirer cet article.',
+                                ),
+                              ),
                             );
                           }
                         },
