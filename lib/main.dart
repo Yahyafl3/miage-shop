@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'firebase_options.dart';
+import 'style.dart';
 
 Widget imageVetement(Map<String, dynamic> vetement, double taille) {
   final donnees = vetement['imageBytes'];
@@ -19,7 +20,7 @@ Widget imageVetement(Map<String, dynamic> vetement, double taille) {
       width: taille,
       height: taille,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => const Icon(Icons.checkroom),
+      errorBuilder: (context, error, stackTrace) => const ImageManquante(),
     );
   }
   if (url.isNotEmpty) {
@@ -28,10 +29,198 @@ Widget imageVetement(Map<String, dynamic> vetement, double taille) {
       width: taille,
       height: taille,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => const Icon(Icons.checkroom),
+      errorBuilder: (context, error, stackTrace) => const ImageManquante(),
     );
   }
-  return Icon(Icons.checkroom, size: taille);
+  return const ImageManquante();
+}
+
+class ImageManquante extends StatelessWidget {
+  const ImageManquante({super.key});
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+    color: couleurSurface,
+    child: Center(
+      child: Icon(Icons.checkroom_outlined, size: 42, color: couleurMarron),
+    ),
+  );
+}
+
+class VisuelAccueil extends StatelessWidget {
+  const VisuelAccueil({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      image: DecorationImage(
+        image: AssetImage('assets/campagne.png'),
+        fit: BoxFit.cover,
+        alignment: Alignment.centerRight,
+      ),
+    ),
+    child: Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.center,
+          colors: [couleurVert.withValues(alpha: .8), Colors.transparent],
+        ),
+      ),
+      alignment: Alignment.bottomLeft,
+      padding: const EdgeInsets.all(48),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'LE STYLE AU NATUREL',
+            style: TextStyle(
+              color: Colors.white,
+              letterSpacing: 2.5,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Des pièces qui\nvous ressemblent.',
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: 'serif',
+              fontSize: 45,
+              height: 1.1,
+            ),
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Un vestiaire pensé pour tous les jours.',
+            style: TextStyle(color: Colors.white70),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class BanniereCollection extends StatelessWidget {
+  const BanniereCollection({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final large = MediaQuery.sizeOf(context).width >= 700;
+    return SizedBox(
+      height: large ? 360 : 260,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/campagne.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  couleurVert.withValues(alpha: .74),
+                  couleurVert.withValues(alpha: .04),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(large ? 44 : 24),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'LA SÉLECTION MIAGE',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                      fontSize: 10,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'L’élégance\nau quotidien.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'serif',
+                      fontSize: large ? 46 : 34,
+                      height: 1.07,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Des essentiels à porter, à aimer.',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class CarteVetement extends StatelessWidget {
+  const CarteVetement({super.key, required this.vetement, required this.onTap});
+  final Map<String, dynamic> vetement;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: SizedBox(
+              width: double.infinity,
+              child: LayoutBuilder(
+                builder: (context, contraintes) =>
+                    imageVetement(vetement, contraintes.maxWidth),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            (vetement['titre'] ?? 'Vêtement').toString(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: couleurTexte,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Taille ${vetement['taille'] ?? '—'}',
+            style: const TextStyle(color: couleurSecondaire, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${vetement['prix'] ?? 0} DH',
+            style: const TextStyle(
+              color: couleurMarron,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 Future<void> main() async {
@@ -71,6 +260,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'MIAGE Shop',
       debugShowCheckedModeBanner: false,
+      theme: creerTheme(),
       home: const LoginPage(),
     );
   }
@@ -132,29 +322,96 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final large = MediaQuery.sizeOf(context).width >= 800;
     return Scaffold(
-      appBar: AppBar(title: const Text('MIAGE Shop')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
+      body: SafeArea(
+        child: Row(
           children: [
-            TextField(
-              controller: loginController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Login (e-mail)'),
-            ),
-            const SizedBox(height: 15),
-            TextField(
-              controller: passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
-            ),
-            const SizedBox(height: 20),
-            Text(message, style: const TextStyle(color: Colors.red)),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: seConnecter,
-              child: const Text('Se connecter'),
+            if (large) const Expanded(child: VisuelAccueil()),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 40,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 390),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'MIAGE',
+                          style: TextStyle(
+                            fontFamily: 'serif',
+                            fontSize: 38,
+                            letterSpacing: 5,
+                            height: 1,
+                            color: couleurVert,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'SHOP  /  VESTIAIRE CONTEMPORAIN',
+                          style: TextStyle(
+                            fontSize: 9,
+                            letterSpacing: 2,
+                            color: couleurMarron,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: large ? 75 : 52),
+                        const TitreSection(
+                          surtitre: 'Bienvenue',
+                          titre: 'Ravi de vous revoir',
+                          description:
+                              'Connectez-vous pour retrouver votre sélection.',
+                        ),
+                        const SizedBox(height: 32),
+                        TextField(
+                          controller: loginController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Login (e-mail)',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: passwordController,
+                          obscureText: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Password',
+                          ),
+                        ),
+                        if (message.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          Text(
+                            message,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        ElevatedButton(
+                          onPressed: seConnecter,
+                          child: const Text('Se connecter'),
+                        ),
+                        const SizedBox(height: 28),
+                        const Text(
+                          'DES PIÈCES À AIMER, AU QUOTIDIEN.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: couleurSecondaire,
+                            fontSize: 9,
+                            letterSpacing: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -175,33 +432,88 @@ class _AccueilPageState extends State<AccueilPage> {
 
   @override
   Widget build(BuildContext context) {
+    final large = MediaQuery.sizeOf(context).width >= 800;
+    final pages = [
+      const ListeVetements(),
+      const PanierPage(),
+      const ProfilPage(),
+    ];
+    const labels = ['Acheter', 'Panier', 'Profil'];
+    const icones = [
+      Icons.shopping_bag_outlined,
+      Icons.shopping_basket_outlined,
+      Icons.person_outline,
+    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('MIAGE Shop')),
-      body: pageSelectionnee == 0
-          ? const ListeVetements()
-          : pageSelectionnee == 1
-          ? const PanierPage()
-          : const ProfilPage(),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: pageSelectionnee,
-        selectedItemColor: Colors.blue,
-        onTap: (index) {
-          setState(() {
-            pageSelectionnee = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag),
-            label: 'Acheter',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart),
-            label: 'Panier',
-          ),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),
-        ],
+      appBar: AppBar(
+        toolbarHeight: 76,
+        titleSpacing: large ? 40 : 20,
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'MIAGE',
+              style: TextStyle(
+                fontFamily: 'serif',
+                fontSize: 27,
+                letterSpacing: 3,
+                height: 1,
+                color: couleurVert,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'S H O P',
+              style: TextStyle(
+                fontSize: 8,
+                fontWeight: FontWeight.w700,
+                color: couleurMarron,
+              ),
+            ),
+          ],
+        ),
+        actions: large
+            ? [
+                for (var i = 0; i < labels.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: TextButton.icon(
+                      onPressed: () => setState(() => pageSelectionnee = i),
+                      icon: Icon(icones[i], size: 19),
+                      label: Text(labels[i]),
+                      style: TextButton.styleFrom(
+                        foregroundColor: pageSelectionnee == i
+                            ? couleurVert
+                            : couleurSecondaire,
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 32),
+              ]
+            : null,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE6E1D8)),
+        ),
       ),
+      body: pages[pageSelectionnee],
+      bottomNavigationBar: large
+          ? null
+          : NavigationBar(
+              selectedIndex: pageSelectionnee,
+              onDestinationSelected: (index) =>
+                  setState(() => pageSelectionnee = index),
+              backgroundColor: couleurFond,
+              indicatorColor: const Color(0xFFE5E9DF),
+              destinations: [
+                for (var i = 0; i < labels.length; i++)
+                  NavigationDestination(
+                    icon: Icon(icones[i]),
+                    label: labels[i],
+                  ),
+              ],
+            ),
     );
   }
 }
@@ -219,41 +531,90 @@ class ListeVetements extends StatelessWidget {
             child: Text('Impossible de charger les vêtements.'),
           );
         }
-
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-
         final vetements = snapshot.data!.docs;
-
-        if (vetements.isEmpty) {
-          return const Center(child: Text('Aucun vêtement disponible.'));
-        }
-
-        return ListView.builder(
-          itemCount: vetements.length,
-          itemBuilder: (context, index) {
-            final vetement = vetements[index].data() as Map<String, dynamic>;
-
-            final titre = vetement['titre'] ?? '';
-            final taille = vetement['taille'] ?? '';
-            final prix = vetement['prix'] ?? 0;
-
-            return Card(
-              child: ListTile(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          DetailVetementPage(vetement: vetement),
-                    ),
-                  );
-                },
-                leading: imageVetement(vetement, 50),
-                title: Text(titre.toString()),
-                subtitle: Text('Taille : $taille'),
-                trailing: Text('$prix DH'),
+        return LayoutBuilder(
+          builder: (context, contraintes) {
+            final large = contraintes.maxWidth >= 800;
+            final colonnes = contraintes.maxWidth >= 1000
+                ? 4
+                : contraintes.maxWidth >= 600
+                ? 3
+                : 2;
+            return SingleChildScrollView(
+              child: ContenuCentre(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    large ? 32 : 20,
+                    24,
+                    large ? 32 : 20,
+                    40,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const BanniereCollection(),
+                      SizedBox(height: large ? 52 : 36),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Expanded(
+                            child: TitreSection(
+                              surtitre: 'Le vestiaire MIAGE',
+                              titre: 'La collection',
+                              description:
+                                  'Des pièces choisies pour chaque jour.',
+                            ),
+                          ),
+                          Text(
+                            '${vetements.length} ARTICLES',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              letterSpacing: 1.2,
+                              color: couleurSecondaire,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      if (vetements.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 35),
+                          child: Text('Aucun vêtement disponible.'),
+                        )
+                      else
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: vetements.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: colonnes,
+                                crossAxisSpacing: large ? 20 : 12,
+                                mainAxisSpacing: 24,
+                                childAspectRatio: .59,
+                              ),
+                          itemBuilder: (context, index) {
+                            final vetement =
+                                vetements[index].data() as Map<String, dynamic>;
+                            return CarteVetement(
+                              vetement: vetement,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      DetailVetementPage(vetement: vetement),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
               ),
             );
           },
@@ -386,57 +747,119 @@ class _ProfilPageState extends State<ProfilPage> {
   Widget build(BuildContext context) {
     if (chargement) return const Center(child: CircularProgressIndicator());
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Login : ${FirebaseAuth.instance.currentUser?.email ?? ''}'),
-          TextField(
-            controller: nouveauMotDePasse,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Nouveau mot de passe (facultatif)',
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+      child: ContenuCentre(
+        largeur: 650,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const TitreSection(
+              surtitre: 'Votre espace',
+              titre: 'Mon profil',
+              description:
+                  'Retrouvez et modifiez vos informations personnelles.',
             ),
-          ),
-          TextField(
-            controller: anniversaire,
-            decoration: const InputDecoration(
-              labelText: 'Anniversaire (JJ/MM/AAAA)',
+            const SizedBox(height: 32),
+            Container(
+              padding: const EdgeInsets.all(18),
+              color: couleurSurface,
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: couleurVert,
+                    foregroundColor: Colors.white,
+                    child: Icon(Icons.person_outline),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'MON COMPTE',
+                          style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.4,
+                            color: couleurMarron,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          FirebaseAuth.instance.currentUser?.email ?? '',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          TextField(
-            controller: adresse,
-            decoration: const InputDecoration(labelText: 'Adresse'),
-          ),
-          TextField(
-            controller: codePostal,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(labelText: 'Code postal'),
-          ),
-          TextField(
-            controller: ville,
-            decoration: const InputDecoration(labelText: 'Ville'),
-          ),
-          const SizedBox(height: 15),
-          Text(message),
-          ElevatedButton(onPressed: enregistrer, child: const Text('Valider')),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.push(
+            const SizedBox(height: 25),
+            TextField(
+              controller: nouveauMotDePasse,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Nouveau mot de passe (facultatif)',
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: anniversaire,
+              decoration: const InputDecoration(
+                labelText: 'Anniversaire (JJ/MM/AAAA)',
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: adresse,
+              decoration: const InputDecoration(labelText: 'Adresse'),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: codePostal,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: const InputDecoration(labelText: 'Code postal'),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: ville,
+              decoration: const InputDecoration(labelText: 'Ville'),
+            ),
+            if (message.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(message),
+              ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: enregistrer,
+              child: const Text('Valider'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const AjouterVetementPage(),
+                MaterialPageRoute(builder: (_) => const AjouterVetementPage()),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Ajouter un vêtement'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 54),
+                foregroundColor: couleurVert,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(3),
                 ),
-              );
-            },
-            child: const Text('Ajouter un vêtement'),
-          ),
-          ElevatedButton(
-            onPressed: deconnecter,
-            child: const Text('Se déconnecter'),
-          ),
-        ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: deconnecter,
+              child: const Text('Se déconnecter'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -606,62 +1029,136 @@ class _AjouterVetementPageState extends State<AjouterVetementPage> {
 
   @override
   Widget build(BuildContext context) {
+    final indisponible =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
     return Scaffold(
       appBar: AppBar(title: const Text('Ajouter un vêtement')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (image != null) Image.memory(image!, height: 160),
-            ElevatedButton(
-              onPressed:
-                  analyse ||
-                      enregistrement ||
-                      (!kIsWeb &&
-                          defaultTargetPlatform == TargetPlatform.windows)
-                  ? null
-                  : choisirImage,
-              child: const Text('Choisir une image'),
-            ),
-            TextField(
-              controller: titre,
-              maxLength: 200,
-              decoration: const InputDecoration(labelText: 'Titre'),
-            ),
-            InputDecorator(
-              decoration: const InputDecoration(labelText: 'Catégorie'),
-              child: Text(categorie ?? 'En attente de reconnaissance'),
-            ),
-            TextField(
-              controller: taille,
-              maxLength: 50,
-              decoration: const InputDecoration(labelText: 'Taille'),
-            ),
-            TextField(
-              controller: marque,
-              maxLength: 100,
-              decoration: const InputDecoration(labelText: 'Marque'),
-            ),
-            TextField(
-              controller: prix,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Prix'),
-            ),
-            const SizedBox(height: 16),
-            Text(message),
-            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows)
-              const Text(
-                'La reconnaissance Firebase AI n’est pas disponible sur Windows.',
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        child: ContenuCentre(
+          largeur: 650,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const TitreSection(
+                surtitre: 'Votre vestiaire',
+                titre: 'Ajouter une pièce',
+                description:
+                    'Choisissez une photo, puis complétez les informations.',
               ),
-            ElevatedButton(
-              onPressed: analyse || enregistrement || categorie == null
-                  ? null
-                  : enregistrerVetement,
-              child: const Text('Valider'),
-            ),
-          ],
+              const SizedBox(height: 28),
+              Container(
+                height: 220,
+                color: couleurSurface,
+                child: image != null
+                    ? Image.memory(image!, fit: BoxFit.contain)
+                    : const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.add_photo_alternate_outlined,
+                            size: 34,
+                            color: couleurMarron,
+                          ),
+                          SizedBox(height: 12),
+                          Text(
+                            'AJOUTER UNE PHOTO',
+                            style: TextStyle(
+                              fontSize: 11,
+                              letterSpacing: 1.3,
+                              color: couleurMarron,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            'JPEG ou PNG · 500 Ko maximum',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: couleurSecondaire,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: analyse || enregistrement || indisponible
+                    ? null
+                    : choisirImage,
+                icon: const Icon(Icons.upload_outlined),
+                label: const Text('Choisir une image'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 50),
+                  foregroundColor: couleurVert,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 28),
+              TextField(
+                controller: titre,
+                maxLength: 200,
+                decoration: const InputDecoration(labelText: 'Titre'),
+              ),
+              const SizedBox(height: 8),
+              InputDecorator(
+                decoration: const InputDecoration(
+                  labelText: 'Catégorie',
+                  suffixIcon: Icon(Icons.auto_awesome_outlined, size: 18),
+                ),
+                child: Text(
+                  categorie ?? 'En attente de reconnaissance',
+                  style: const TextStyle(color: couleurSecondaire),
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: taille,
+                maxLength: 50,
+                decoration: const InputDecoration(labelText: 'Taille'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: marque,
+                maxLength: 100,
+                decoration: const InputDecoration(labelText: 'Marque'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: prix,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Prix',
+                  suffixText: 'DH',
+                ),
+              ),
+              if (message.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 18),
+                  child: Text(
+                    message,
+                    style: const TextStyle(color: couleurMarron),
+                  ),
+                ),
+              if (indisponible)
+                const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: Text(
+                    'La reconnaissance Firebase AI n’est pas disponible sur Windows.',
+                  ),
+                ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: analyse || enregistrement || categorie == null
+                    ? null
+                    : enregistrerVetement,
+                child: Text(enregistrement ? 'Enregistrement...' : 'Valider'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -677,12 +1174,10 @@ class PanierPage extends StatelessWidget {
     if (utilisateur == null) {
       return const Center(child: Text('Veuillez vous connecter.'));
     }
-
     final panier = FirebaseFirestore.instance
         .collection('users')
         .doc(utilisateur.uid)
         .collection('panier');
-
     return StreamBuilder<QuerySnapshot>(
       stream: panier.snapshots(),
       builder: (context, snapshot) {
@@ -692,62 +1187,137 @@ class PanierPage extends StatelessWidget {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-
         final articles = snapshot.data!.docs;
-        if (articles.isEmpty) {
-          return const Center(child: Text('Votre panier est vide.'));
-        }
-
         double total = 0;
         for (final article in articles) {
-          final donnees = article.data() as Map<String, dynamic>;
-          final prix = donnees['prix'];
+          final prix = (article.data() as Map<String, dynamic>)['prix'];
           if (prix is num) total += prix.toDouble();
         }
-
-        return Column(
-          children: [
-            Expanded(
-              child: ListView.builder(
-                itemCount: articles.length,
-                itemBuilder: (context, index) {
-                  final article = articles[index];
-                  final donnees = article.data() as Map<String, dynamic>;
-                  return Card(
-                    child: ListTile(
-                      leading: imageVetement(donnees, 50),
-                      title: Text((donnees['titre'] ?? '').toString()),
-                      subtitle: Text(
-                        'Taille : ${donnees['taille'] ?? ''} - ${donnees['prix'] ?? 0} DH',
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Retirer du panier',
-                        onPressed: () async {
-                          try {
-                            await article.reference.delete();
-                          } catch (e) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Impossible de retirer cet article.',
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+          child: ContenuCentre(
+            largeur: 850,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TitreSection(
+                  surtitre: 'Votre sélection',
+                  titre: 'Mon panier',
+                  description:
+                      '${articles.length} article(s) dans votre panier.',
+                ),
+                const SizedBox(height: 30),
+                if (articles.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.shopping_basket_outlined,
+                          size: 42,
+                          color: couleurMarron,
+                        ),
+                        SizedBox(height: 14),
+                        Text('Votre panier est vide.'),
+                      ],
                     ),
-                  );
-                },
-              ),
+                  ),
+                for (final article in articles) ...[
+                  Builder(
+                    builder: (context) {
+                      final donnees = article.data() as Map<String, dynamic>;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 88,
+                              height: 108,
+                              child: imageVetement(donnees, 108),
+                            ),
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    (donnees['titre'] ?? 'Vêtement').toString(),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Taille : ${donnees['taille'] ?? ''}',
+                                    style: const TextStyle(
+                                      color: couleurSecondaire,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    '${donnees['prix'] ?? 0} DH',
+                                    style: const TextStyle(
+                                      color: couleurMarron,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 20),
+                              tooltip: 'Retirer du panier',
+                              onPressed: () async {
+                                try {
+                                  await article.reference.delete();
+                                } catch (e) {
+                                  if (!context.mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Impossible de retirer cet article.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(color: Color(0xFFE6E1D8)),
+                ],
+                if (articles.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'TOTAL',
+                        style: TextStyle(
+                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '${total.toStringAsFixed(2)} DH',
+                        style: const TextStyle(
+                          fontFamily: 'serif',
+                          fontSize: 24,
+                          color: couleurVert,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('Total : ${total.toStringAsFixed(2)} DH'),
-            ),
-          ],
+          ),
         );
       },
     );
@@ -789,27 +1359,86 @@ class DetailVetementPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titre = (vetement['titre'] ?? 'Vêtement').toString();
     return Scaffold(
-      appBar: AppBar(title: Text((vetement['titre'] ?? 'Vêtement').toString())),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(child: imageVetement(vetement, 180)),
-            const SizedBox(height: 20),
-            Text('Titre : ${vetement['titre'] ?? ''}'),
-            Text('Catégorie : ${vetement['categorie'] ?? ''}'),
-            Text('Taille : ${vetement['taille'] ?? ''}'),
-            Text('Marque : ${vetement['marque'] ?? ''}'),
-            Text('Prix : ${vetement['prix'] ?? 0} DH'),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => ajouterAuPanier(context),
-              child: const Text('Ajouter au panier'),
+      appBar: AppBar(title: const Text('Détail du vêtement')),
+      body: LayoutBuilder(
+        builder: (context, contraintes) {
+          final large = contraintes.maxWidth >= 700;
+          final photo = AspectRatio(
+            aspectRatio: .85,
+            child: imageVetement(vetement, double.infinity),
+          );
+          final informations = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'LA SÉLECTION MIAGE',
+                style: TextStyle(
+                  color: couleurMarron,
+                  letterSpacing: 1.8,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                titre,
+                style: const TextStyle(
+                  fontFamily: 'serif',
+                  fontSize: 34,
+                  color: couleurTexte,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '${vetement['prix'] ?? 0} DH',
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: couleurMarron,
+                ),
+              ),
+              const SizedBox(height: 28),
+              const Divider(),
+              const SizedBox(height: 12),
+              Text('Catégorie : ${vetement['categorie'] ?? ''}'),
+              const SizedBox(height: 12),
+              Text('Taille : ${vetement['taille'] ?? ''}'),
+              const SizedBox(height: 12),
+              Text('Marque : ${vetement['marque'] ?? ''}'),
+              const SizedBox(height: 28),
+              ElevatedButton.icon(
+                onPressed: () => ajouterAuPanier(context),
+                icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                label: const Text('Ajouter au panier'),
+              ),
+            ],
+          );
+          return SingleChildScrollView(
+            padding: EdgeInsets.all(large ? 40 : 20),
+            child: ContenuCentre(
+              largeur: 1000,
+              child: large
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: photo),
+                        const SizedBox(width: 50),
+                        Expanded(child: informations),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        photo,
+                        const SizedBox(height: 28),
+                        informations,
+                      ],
+                    ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
