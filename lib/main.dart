@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -112,14 +113,102 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class AccueilPage extends StatelessWidget {
+class AccueilPage extends StatefulWidget {
   const AccueilPage({super.key});
+
+  @override
+  State<AccueilPage> createState() => _AccueilPageState();
+}
+
+class _AccueilPageState extends State<AccueilPage> {
+  int pageSelectionnee = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Accueil')),
-      body: const Center(child: Text('Connexion réussie !')),
+      appBar: AppBar(title: const Text('MIAGE Shop')),
+      body: pageSelectionnee == 0
+          ? const ListeVetements()
+          : Center(child: Text(pageSelectionnee == 1 ? 'Panier' : 'Profil')),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: pageSelectionnee,
+        selectedItemColor: Colors.blue,
+        onTap: (index) {
+          setState(() {
+            pageSelectionnee = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_bag),
+            label: 'Acheter',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_cart),
+            label: 'Panier',
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),
+        ],
+      ),
+    );
+  }
+}
+
+class ListeVetements extends StatelessWidget {
+  const ListeVetements({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('vetements').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Center(
+            child: Text('Impossible de charger les vêtements.'),
+          );
+        }
+
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final vetements = snapshot.data!.docs;
+
+        if (vetements.isEmpty) {
+          return const Center(child: Text('Aucun vêtement disponible.'));
+        }
+
+        return ListView.builder(
+          itemCount: vetements.length,
+          itemBuilder: (context, index) {
+            final vetement = vetements[index].data() as Map<String, dynamic>;
+
+            final titre = vetement['titre'] ?? '';
+            final taille = vetement['taille'] ?? '';
+            final prix = vetement['prix'] ?? 0;
+            final imageUrl = vetement['imageUrl'] ?? '';
+
+            return Card(
+              child: ListTile(
+                leading: imageUrl.toString().isEmpty
+                    ? const Icon(Icons.checkroom, size: 40)
+                    : Image.network(
+                        imageUrl.toString(),
+                        width: 50,
+                        height: 50,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(Icons.checkroom, size: 40);
+                        },
+                      ),
+                title: Text(titre.toString()),
+                subtitle: Text('Taille : $taille'),
+                trailing: Text('$prix DH'),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
