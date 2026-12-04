@@ -75,6 +75,8 @@ Ces comptes sont réservés à la correction du TP et ne contiennent aucun mot d
 
 ## Tester l'application
 
+Merci de tester l'application sur **Android** et sur le **Web**, puis sur **iOS** si vous disposez d'un Mac avec Xcode et d'un iPhone. Les commandes de lancement et les limites de chaque plateforme sont indiquées dans les sections Installation et lancement et Plateformes et limites. Les parcours Web et iOS restent à vérifier de bout en bout.
+
 1. Se connecter, ouvrir un vêtement, l'ajouter au panier, vérifier le total puis le supprimer.
 2. Dans Profil, modifier un champ et valider ; revenir au profil pour vérifier sa persistance.
 3. Dans Profil > Ajouter un vêtement, choisir une photo JPEG ou PNG de **500 Ko maximum**, représentant clairement un seul vêtement. Après analyse, la catégorie est affichée sans possibilité de la modifier.
@@ -83,35 +85,11 @@ Ces comptes sont réservés à la correction du TP et ne contiennent aucun mot d
 
 Les images sont stockées dans le document Firestore sous forme de données binaires ; cette solution convient aux petites images du TP, mais augmente les lectures et la taille de la base.
 
-## App Check et test de l'IA
-
-Pour ce TP, `flutter run` lance le mode debug **sans initialiser App Check**. Il ne nécessite donc pas de jeton si App Check est également en mode « Non appliquée » pour Firebase AI Logic dans le projet Firebase. Cette configuration réduit la protection de l'API contre les abus ; elle est temporaire et destinée uniquement à la correction. Selon Firebase, App Check sera automatiquement réappliqué le 21 janvier 2027 ; les requêtes sans jeton pourront alors être refusées. Certains modèles ou projets peuvent aussi exiger un jeton plus tôt.
-
-Pour tester au contraire avec App Check activé, lancer `flutter run --dart-define=APP_CHECK_DEBUG=true` (ajouter `-d chrome` pour le Web). Chaque appareil ou navigateur obtient son propre jeton : il autorise un environnement non attesté et doit rester privé. Il ne faut ni le mettre dans Git, ni le transmettre dans des journaux publics. Un administrateur Firebase doit l'enregistrer, puis le révoquer après l'évaluation.
-
-1. Le professeur lance l'application en mode debug et essaie de choisir une image.
-2. Sur Android, récupérer le jeton dans Logcat (`DebugAppCheckProvider`) ; sur Web, ouvrir les outils de développement du navigateur et rechercher `AppCheck debug token` dans la console. Sur iOS, activer `-FIRDebugEnabled` dans les arguments du schéma Xcode et consulter la console Xcode.
-3. Transmettre ce jeton à l'administrateur du projet **par un canal privé**. Dans Firebase Console > App Check > Apps, celui-ci choisit l'application correspondant à la plateforme > menu ⋮ > Manage debug tokens, puis ajoute le jeton. Relancer et réessayer l'image. Répéter pour chaque appareil ou navigateur ; supprimer les jetons après les tests.
-
-En cas d'échec, vérifier le projet et l'application Firebase choisis, l'activation de Firebase AI Logic et de l'API Gemini, l'accès réseau, les quotas et les journaux. Après le TP, réappliquer App Check pour Firebase AI Logic et utiliser les fournisseurs adaptés. [Documentation officielle du mode debug](https://firebase.google.com/docs/app-check/flutter/debug-provider).
-
-Hors debug, Android utilise Play Integrity, iOS App Attest avec repli DeviceCheck et Web reCAPTCHA Enterprise. Ces fournisseurs exigent leur enregistrement et leur configuration dans App Check. Pour le Web, fournir la **clé de site publique** reCAPTCHA Enterprise par `--dart-define=RECAPTCHA_SITE_KEY=...` et enregistrer le domaine servi ; ne pas utiliser de clé secrète. Pour une application Android distribuée hors Play Store, les exigences Play Integrity doivent être adaptées à la distribution. iOS exige les droits et la configuration Apple adaptés. Ces parcours hors debug n'ont pas été validés. [Configuration App Check Flutter](https://firebase.google.com/docs/app-check/flutter/default-providers).
-
-## Règles Firestore
-
-Le fichier `firestore.rules` est une **proposition locale**, non publiée. Les règles actuellement publiées autorisent déjà la lecture des vêtements aux utilisateurs connectés, la création avec leur propre `userId`, ainsi que l'accès de chacun à son profil et à son panier. La proposition ajoute une validation des champs et interdit aussi la modification et la suppression des vêtements. Sa syntaxe a été vérifiée par Firebase, mais son comportement complet reste à tester. Les règles ne peuvent pas prouver que la catégorie vient de Gemini : un client modifié peut envoyer une catégorie autorisée. Les données du panier restent modifiables par leur propriétaire ; cette solution est destinée au TP, sans paiement.
-
-Avant toute publication, l'administrateur doit comparer ces règles aux règles actuelles dans Firebase Console > Firestore Database > Rules, vérifier les autres usages éventuels du projet partagé et les tester dans l'émulateur ou le simulateur de règles. Si elles conviennent, copier leur contenu dans cet écran et cliquer sur Publier. Cette opération remplace les règles de la base ; elle n'a pas été effectuée ici.
-
 ## Plateformes et limites
 
 | Plateforme | État |
 | --- | --- |
-| Android | Le parcours US6 a été réalisé sur l'émulateur avec un jeton debug autorisé ; le nouveau mode sans jeton reste à tester sur Android. |
-| Web | Compilation réussie ; le nouveau mode sans jeton reste à tester de bout en bout. |
-| Windows | Firebase AI Logic ne dispose pas ici de plugin Windows ; choix d'image désactivé et US6 indisponible. Les autres fonctions doivent être vérifiées. |
-| iOS | Configuration et permission photos présentes, mais compilation et tests nécessitent un Mac, Xcode et une configuration Apple ; non vérifiés ici. |
-
-Ne pas considérer une compilation ou un test isolé comme validation du parcours complet. Aucun site ni projet n'est publié par ces instructions.
-
-Les deux comptes ont été connectés à Firebase et un document Firestore temporaire contenant une image a été écrit, relu avec le second compte, puis supprimé. Ce test utilise l'API Firestore directement : il ne valide ni l'interface, ni Gemini, ni l'affichage de l'image dans l'application.
+| Android | L'utilisateur a testé l'application sur émulateur, notamment la reconnaissance et l'ajout d'un vêtement. La vérification des nouvelles catégories reste à préciser. |
+| Web | La compilation a réussi. Le parcours complet avec les dernières catégories reste à confirmer. |
+| Windows | Dans la configuration actuelle du projet, le choix d'image est désactivé et l'US6 est indisponible. Les autres fonctions restent à vérifier. |
+| iOS | La configuration et la permission d'accès aux photos sont présentes. La compilation de l'application native nécessite un Mac avec Xcode et une configuration Apple ; elle n'a pas été vérifiée ici. L'essai dans Safari sur iPhone reste à confirmer. |
