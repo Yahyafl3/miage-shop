@@ -40,14 +40,36 @@ flutter run -d <identifiant-de-l-appareil>
 
 La première compilation peut prendre plusieurs minutes. Les commandes `flutter run` ci-dessus utilisent le mode debug décrit plus bas. Les fichiers de configuration Firebase identifient le projet ; ils ne remplacent ni les règles Firestore ni App Check.
 
+### Lancer sur un iPhone
+
+La compilation et l'installation de la version iOS nécessitent **un Mac avec Xcode**, même si le projet a été développé sur Windows. Le projet contient déjà le dossier `ios`, une configuration Firebase iOS et la permission d'accès à la photothèque. Il cible iOS 15 ou une version ultérieure. Cette version n'a pas encore été compilée ni testée sur un iPhone.
+
+1. Sur le Mac, installer Flutter, Xcode et les outils iOS indiqués par `flutter doctor` ; installer CocoaPods si Flutter le demande. Ouvrir Xcode au moins une fois pour terminer sa configuration.
+2. Cloner le dépôt, puis exécuter `flutter pub get` et `open ios/Runner.xcworkspace` à la racine du projet.
+3. Dans Xcode, ajouter son compte Apple dans les réglages, puis ouvrir **Runner > Signing & Capabilities**, activer la signature automatique et sélectionner son équipe. Un compte Apple gratuit permet le test sur son propre appareil, mais la signature d'une équipe personnelle doit être renouvelée régulièrement.
+4. Connecter l'iPhone au Mac, accepter la demande de confiance sur l'iPhone et activer **Réglages > Confidentialité et sécurité > Mode développeur** si nécessaire. Dans le terminal, utiliser `flutter devices`, puis `flutter run -d <identifiant-de-l-iPhone>`.
+5. Se connecter, autoriser l'accès aux photos lorsqu'il est demandé, puis tester la liste, le panier, le profil et l'ajout d'une image.
+
+Le bundle ID actuellement configuré est `com.example.miageShop`. La signature Apple peut imposer de choisir un identifiant unique. Dans ce cas, il faut aussi enregistrer cet identifiant dans le projet Firebase et mettre à jour la configuration iOS avec FlutterFire ; ne pas modifier les configurations Android et Web sans les vérifier. Le compte Apple, la signature et l'appareil doivent être configurés sur le Mac du testeur. Aucun mot de passe Apple ni certificat privé ne doit être ajouté au dépôt. Voir les [instructions Flutter pour iOS](https://docs.flutter.dev/platform-integration/ios/setup).
+
+### Essayer sur iPhone sans Mac
+
+Depuis un PC Windows, il est possible d'essayer la **version Web dans Safari**, mais cela ne crée pas une application iOS native. Connecter l'iPhone et le PC au même réseau Wi-Fi privé, puis relever l'adresse IPv4 Wi-Fi du PC avec `ipconfig`. Dans le dossier du projet, lancer :
+
+```bash
+flutter run -d web-server --web-hostname <adresse-ip-wifi-du-pc> --web-port 8089
+```
+
+Une fois le serveur prêt, ouvrir `http://<adresse-ip-wifi-du-pc>:8089` dans Safari sur l'iPhone. Garder le PC allumé et la commande active. Selon le réseau, le pare-feu ou la configuration Firebase, des étapes supplémentaires peuvent être nécessaires. L'accès se fait en HTTP sur le réseau local : réserver cet essai à un Wi-Fi de confiance et à des comptes de test. Le fonctionnement sur Safari iOS reste à vérifier sur l'appareil.
+
 ## Comptes du professeur
 
 Deux comptes dédiés ont été créés et leur connexion a été vérifiée :
 
 | Compte | Identifiant | Mot de passe |
 | --- | --- | --- |
-| Test 1 | `miage-test-1-9bffc5a8@example.com` | `tZ_yEn7gFK8GcdIYfsoD2c_2` |
-| Test 2 | `miage-test-2-24bc3902@example.com` | `7Ysh8fcjW4spR15Taeerc_uy` |
+| Test 1 | `client1@example.com` | `Atelier2026!` |
+| Test 2 | `client2@example.com` | `Atelier2027!` |
 
 Ces comptes sont réservés à la correction du TP et ne contiennent aucun mot de passe personnel. Les deux comptes permettent de tester des profils et paniers distincts ; une modification du mot de passe depuis le profil changera le mot de passe nécessaire à la prochaine connexion.
 

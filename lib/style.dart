@@ -26,6 +26,26 @@ ThemeData creerTheme() {
       elevation: 0,
       centerTitle: false,
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      iconTheme: WidgetStateProperty.resolveWith(
+        (etats) => IconThemeData(
+          color: etats.contains(WidgetState.selected)
+              ? couleurVert
+              : couleurSecondaire,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (etats) => TextStyle(
+          color: etats.contains(WidgetState.selected)
+              ? couleurVert
+              : couleurSecondaire,
+          fontWeight: etats.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w400,
+          fontSize: 12,
+        ),
+      ),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white.withValues(alpha: .55),

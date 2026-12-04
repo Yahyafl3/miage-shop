@@ -54,7 +54,7 @@ class VisuelAccueil extends StatelessWidget {
       image: DecorationImage(
         image: AssetImage('assets/campagne.png'),
         fit: BoxFit.cover,
-        alignment: Alignment.centerRight,
+        alignment: Alignment.topRight,
       ),
     ),
     child: Container(
@@ -115,7 +115,7 @@ class BanniereCollection extends StatelessWidget {
           Image.asset(
             'assets/campagne.png',
             fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
+            alignment: Alignment.topRight,
           ),
           DecoratedBox(
             decoration: BoxDecoration(
@@ -137,7 +137,7 @@ class BanniereCollection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
               ),
               child: const Text(
-                'MIAGE  /  SHOP',
+                'ATELIER  /  SAUGE',
                 style: TextStyle(
                   color: couleurVert,
                   fontSize: 9,
@@ -158,7 +158,7 @@ class BanniereCollection extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text(
-                    'LA SÉLECTION MIAGE',
+                    'LA SÉLECTION SAUGE',
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -283,9 +283,12 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  if (kIsWeb ||
-      defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.iOS) {
+  // Le mode TP sans jeton est limité au debug et exige App Check non appliqué côté Firebase.
+  const appCheckDebug = bool.fromEnvironment('APP_CHECK_DEBUG');
+  if ((!kDebugMode || appCheckDebug) &&
+      (kIsWeb ||
+          defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
     // Le fournisseur debug ne fonctionne qu'après autorisation du jeton local.
     const cleRecaptcha = String.fromEnvironment('RECAPTCHA_SITE_KEY');
     if (kIsWeb && !kDebugMode && cleRecaptcha.isEmpty) {
@@ -313,7 +316,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'MIAGE Shop',
+      title: 'ATELIER SAUGE',
       debugShowCheckedModeBanner: false,
       theme: creerTheme(),
       home: const LoginPage(),
@@ -375,14 +378,202 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  Widget pageConnexionMobile() {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 270,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/campagne.png',
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(.72, -1),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            couleurVert.withValues(alpha: .35),
+                            Colors.transparent,
+                            couleurVert.withValues(alpha: .78),
+                          ],
+                          stops: const [0, .42, 1],
+                        ),
+                      ),
+                    ),
+                    const Positioned(
+                      top: 24,
+                      left: 24,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ATELIER',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'serif',
+                              fontSize: 25,
+                              letterSpacing: 3,
+                              height: 1,
+                            ),
+                          ),
+                          SizedBox(height: 5),
+                          Text(
+                            'S A U G E',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Positioned(
+                      bottom: 24,
+                      left: 24,
+                      right: 24,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'LE VESTIAIRE CONTEMPORAIN',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Le style au naturel.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'serif',
+                              fontSize: 27,
+                              height: 1.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ContenuCentre(
+                largeur: 480,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 30),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'BIENVENUE',
+                        style: TextStyle(
+                          color: couleurMarron,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.8,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Ravi de vous revoir',
+                        style: TextStyle(
+                          color: couleurTexte,
+                          fontFamily: 'serif',
+                          fontSize: 28,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Connectez-vous pour retrouver votre sélection.',
+                        style: TextStyle(
+                          color: couleurSecondaire,
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      TextField(
+                        controller: loginController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'Login (e-mail)',
+                          prefixIcon: Icon(Icons.mail_outline, size: 20),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: passwordController,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Password',
+                          prefixIcon: Icon(Icons.lock_outline, size: 20),
+                        ),
+                      ),
+                      if (message.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          message,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: seConnecter,
+                        child: const Text('Se connecter'),
+                      ),
+                      const SizedBox(height: 20),
+                      const Row(
+                        children: [
+                          Expanded(child: Divider(color: Color(0xFFE1DDD3))),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'ATELIER SAUGE',
+                              style: TextStyle(
+                                color: couleurSecondaire,
+                                fontSize: 9,
+                                letterSpacing: 1.3,
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Divider(color: Color(0xFFE1DDD3))),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final large = MediaQuery.sizeOf(context).width >= 800;
+    if (!large) return pageConnexionMobile();
     return Scaffold(
       body: SafeArea(
         child: Row(
           children: [
-            if (large) const Expanded(child: VisuelAccueil()),
+            const Expanded(child: VisuelAccueil()),
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
@@ -396,7 +587,7 @@ class _LoginPageState extends State<LoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const Text(
-                          'MIAGE',
+                          'ATELIER',
                           style: TextStyle(
                             fontFamily: 'serif',
                             fontSize: 38,
@@ -407,7 +598,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'SHOP  /  VESTIAIRE CONTEMPORAIN',
+                          'SAUGE  /  VESTIAIRE CONTEMPORAIN',
                           style: TextStyle(
                             fontSize: 9,
                             letterSpacing: 2,
@@ -415,46 +606,7 @@ class _LoginPageState extends State<LoginPage> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (!large) ...[
-                          const SizedBox(height: 26),
-                          SizedBox(
-                            height: 135,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                Image.asset(
-                                  'assets/campagne.png',
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.centerRight,
-                                ),
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        couleurVert.withValues(alpha: .72),
-                                        Colors.transparent,
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const Positioned(
-                                  left: 18,
-                                  bottom: 18,
-                                  child: Text(
-                                    'LE STYLE\nAU NATUREL',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontFamily: 'serif',
-                                      fontSize: 19,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        SizedBox(height: large ? 75 : 30),
+                        const SizedBox(height: 75),
                         const TitreSection(
                           surtitre: 'Bienvenue',
                           titre: 'Ravi de vous revoir',
@@ -547,7 +699,7 @@ class _AccueilPageState extends State<AccueilPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'MIAGE',
+              'ATELIER',
               style: TextStyle(
                 fontFamily: 'serif',
                 fontSize: 27,
@@ -558,7 +710,7 @@ class _AccueilPageState extends State<AccueilPage> {
             ),
             SizedBox(height: 4),
             Text(
-              'S H O P',
+              'S A U G E',
               style: TextStyle(
                 fontSize: 8,
                 fontWeight: FontWeight.w700,
@@ -671,7 +823,7 @@ class ListeVetements extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'MIAGE SHOP',
+                            'ATELIER SAUGE',
                             style: TextStyle(
                               color: couleurSecondaire,
                               fontSize: 9,
@@ -687,7 +839,7 @@ class ListeVetements extends StatelessWidget {
                         children: [
                           const Expanded(
                             child: TitreSection(
-                              surtitre: 'Le vestiaire MIAGE',
+                              surtitre: 'Le vestiaire Sauge',
                               titre: 'La collection',
                               description:
                                   'Des pièces choisies pour chaque jour.',
@@ -1539,7 +1691,7 @@ class DetailVetementPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'LA SÉLECTION MIAGE',
+                'LA SÉLECTION SAUGE',
                 style: TextStyle(
                   color: couleurMarron,
                   letterSpacing: 1.8,
