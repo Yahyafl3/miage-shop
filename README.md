@@ -8,7 +8,7 @@ Après connexion, l'onglet **Acheter** affiche les vêtements enregistrés dans 
 
 L'onglet **Panier** affiche les articles enregistrés pour l'utilisateur connecté, calcule leur total et permet de les retirer. L'onglet **Profil** permet de consulter ou modifier les informations personnelles, de changer le mot de passe, de se déconnecter et d'ouvrir le formulaire d'ajout d'un vêtement.
 
-Pour ajouter une pièce, l'utilisateur choisit une image JPEG ou PNG de **500 Ko maximum**, puis renseigne le titre, la taille, la marque et un prix entier positif. Firebase AI Logic envoie l'image au modèle Gemini qui propose automatiquement une catégorie parmi Haut, Pantalon, Short, Jupe, Robe et Veste. La catégorie n'est pas modifiable. Après validation, les informations et l'image sont enregistrées dans Firestore, puis apparaissent dans la collection. La reconnaissance peut échouer ou se tromper ; dans ce cas, essayer une autre image.
+Pour ajouter une pièce, l'utilisateur choisit une image JPEG ou PNG de **500 Ko maximum**, puis renseigne le titre, la taille, la marque et un prix entier positif. Firebase AI Logic envoie l'image au modèle Gemini qui propose automatiquement une catégorie parmi T-shirt, Chemise, Polo, Pull, Pantalon, Short, Jupe, Robe, Veste, Bonnet et Chaussures. La catégorie n'est pas modifiable. Après validation, les informations et l'image sont enregistrées dans Firestore, puis apparaissent dans la collection. La reconnaissance peut échouer ou se tromper ; dans ce cas, essayer une autre image.
 
 Firebase Authentication gère la connexion. Les profils et paniers sont enregistrés dans `users/{uid}` ; les images des vêtements sont enregistrées sous forme de données binaires dans leurs documents Firestore.
 

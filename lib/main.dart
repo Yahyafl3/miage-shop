@@ -11,6 +11,8 @@ import 'package:image_picker/image_picker.dart';
 import 'firebase_options.dart';
 import 'style.dart';
 
+String nomCategorie(String valeur) => valeur == 'Haut' ? 'Hauts' : valeur;
+
 Widget imageVetement(Map<String, dynamic> vetement, double taille) {
   final donnees = vetement['imageBytes'];
   final url = (vetement['imageUrl'] ?? '').toString();
@@ -223,7 +225,7 @@ class CarteVetement extends StatelessWidget {
                       ),
                       color: couleurFond.withValues(alpha: .93),
                       child: Text(
-                        vetement['categorie'].toString().toUpperCase(),
+                        nomCategorie(vetement['categorie'].toString()).toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -1210,13 +1212,13 @@ class _AjouterVetementPageState extends State<AjouterVetementPage> {
       final reponse = await modele.generateContent([
         Content.multi([
           TextPart(
-            'Observe le vêtement sur cette image. Choisis une seule catégorie parmi : Haut, Pantalon, Short, Jupe, Robe, Veste. Réponds uniquement par le nom de la catégorie. Si tu ne peux pas reconnaître le vêtement, réponds Inconnu.',
+            'Observe le vêtement sur cette image. Choisis une seule catégorie parmi : T-shirt, Chemise, Polo, Pull, Pantalon, Short, Jupe, Robe, Veste, Bonnet, Chaussures. Réponds uniquement par le nom de la catégorie. Si tu ne peux pas reconnaître le vêtement, réponds Inconnu.',
           ),
           InlineDataPart(typeImage, contenu),
         ]),
       ]);
       final texte = (reponse.text ?? '').trim().toLowerCase();
-      const categories = ['Haut', 'Pantalon', 'Short', 'Jupe', 'Robe', 'Veste'];
+      const categories = ['T-shirt', 'Chemise', 'Polo', 'Pull', 'Pantalon', 'Short', 'Jupe', 'Robe', 'Veste', 'Bonnet', 'Chaussures'];
       String? resultat;
       for (final valeur in categories) {
         if (valeur.toLowerCase() == texte) {
@@ -1230,7 +1232,7 @@ class _AjouterVetementPageState extends State<AjouterVetementPage> {
         analyse = false;
         message = resultat == null
             ? 'Catégorie non reconnue. Essayez une autre image.'
-            : 'Catégorie reconnue : $resultat';
+            : 'Catégorie reconnue : ${nomCategorie(resultat)}';
       });
     } catch (e) {
       debugPrint('Erreur Gemini : $e');
@@ -1395,7 +1397,9 @@ class _AjouterVetementPageState extends State<AjouterVetementPage> {
                   suffixIcon: Icon(Icons.auto_awesome_outlined, size: 18),
                 ),
                 child: Text(
-                  categorie ?? 'En attente de reconnaissance',
+                  categorie == null
+                      ? 'En attente de reconnaissance'
+                      : nomCategorie(categorie!),
                   style: const TextStyle(color: couleurSecondaire),
                 ),
               ),
@@ -1732,7 +1736,7 @@ class DetailVetementPage extends StatelessWidget {
               const SizedBox(height: 8),
               LigneInformation(
                 libelle: 'Catégorie',
-                valeur: '${vetement['categorie'] ?? ''}',
+                valeur: nomCategorie('${vetement['categorie'] ?? ''}'),
               ),
               const Divider(height: 1),
               LigneInformation(

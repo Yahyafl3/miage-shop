@@ -14,7 +14,7 @@ service cloud.firestore {
         && request.resource.data.titre is string && request.resource.data.titre.size() > 0 && request.resource.data.titre.size() <= 200
         && request.resource.data.taille is string && request.resource.data.taille.size() > 0 && request.resource.data.taille.size() <= 50
         && request.resource.data.marque is string && request.resource.data.marque.size() > 0 && request.resource.data.marque.size() <= 100
-        && request.resource.data.categorie in ['Haut', 'Pantalon', 'Short', 'Jupe', 'Robe', 'Veste']
+        && request.resource.data.categorie in ['Haut', 'T-shirt', 'Chemise', 'Polo', 'Pull', 'Pantalon', 'Short', 'Jupe', 'Robe', 'Veste', 'Bonnet', 'Chaussures']
         && request.resource.data.prix is int && request.resource.data.prix > 0
         && request.resource.data.imageBytes is bytes && request.resource.data.imageBytes.size() > 0 && request.resource.data.imageBytes.size() <= 512000;
       allow update, delete: if false;
